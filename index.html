@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<title>虫食い算チャレンジ 第3試作版</title>
+<style>
+:root{--violet:#7c3aed;--violet2:#4f46e5;--yellow:#facc15;--orange:#f97316;--green:#16a34a;--red:#dc2626;--ink:#1f2937;--muted:#64748b;--panel:#fff;--line:#cbd5e1;--bg1:#f5f3ff;--bg2:#fff7ed}
+*{box-sizing:border-box}html{min-height:100%}body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Yu Gothic",Meiryo,sans-serif;background:radial-gradient(circle at 12% 18%,#ffffffcc 0 2px,transparent 3px),radial-gradient(circle at 82% 24%,#ffffffaa 0 2px,transparent 3px),linear-gradient(160deg,var(--bg1),var(--bg2));background-size:110px 110px,150px 150px,auto;padding:max(14px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}button,input{font:inherit}button{touch-action:manipulation}.app{width:min(100%,720px);margin:auto}.hidden{display:none!important}.panel{background:rgba(255,255,255,.97);border:1px solid #ede9fe;border-radius:28px;box-shadow:0 14px 30px rgba(76,29,149,.16);padding:clamp(18px,5vw,30px)}.header{text-align:center;margin-bottom:14px}.header h1{margin:0;color:#4c1d95;font-size:clamp(1.9rem,7vw,3rem);font-weight:950}.header p{margin:8px 0 0;color:#6b7280;font-weight:750;line-height:1.7}.start-grid{display:grid;gap:18px}.difficulty{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.diff-card{display:block;padding:14px 8px;border:2px solid #ddd6fe;border-radius:18px;background:#faf5ff;text-align:center;font-weight:900;cursor:pointer}.diff-card input{display:none}.diff-card:has(input:checked){border-color:#7c3aed;background:#ede9fe;color:#5b21b6;box-shadow:0 0 0 3px #c4b5fd66}.diff-card small{display:block;margin-top:4px;color:#64748b;font-size:.72rem}.primary,.check,.secondary,.hint-btn{width:100%;border:0;border-radius:18px;font-weight:950;cursor:pointer}.primary{padding:18px;color:#fff;background:linear-gradient(90deg,var(--violet),var(--violet2));box-shadow:0 6px 0 #4338ca;font-size:1.4rem}.primary:active,.check:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}.rules{padding:14px 16px;border-radius:18px;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;line-height:1.8;font-weight:700}.rules ul{margin:8px 0 0;padding-left:1.2em}.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.progress{font-weight:950;color:#4c1d95}.progress-track{height:14px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:16px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#f97316);transition:width .4s ease}.problem-card{border:2px solid #ddd6fe;border-radius:22px;background:#fff;padding:clamp(18px,4vw,28px) 12px;overflow-x:auto}
+.long-division{--digit:52px;--gutter:18px;width:max-content;min-width:calc(var(--digit) * 5 + var(--gutter));margin:0 auto;display:grid;grid-template-columns:var(--digit) var(--digit) var(--gutter) var(--digit) var(--digit) var(--digit);grid-template-rows:54px 58px 54px 16px 54px 54px 16px 54px;align-items:center;justify-items:center;font-family:"SFMono-Regular",Consolas,"Liberation Mono","Courier New",monospace;font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums;color:#172033;position:relative}.cell{width:var(--digit);height:48px;display:grid;place-items:center;line-height:1}.blank{width:42px;height:42px;border:3px solid #8b5cf6;border-radius:9px;background:#faf5ff;color:#5b21b6;cursor:pointer;transition:.12s ease;font-size:1.75rem}.blank.selected{background:#fef08a;border-color:#eab308;box-shadow:0 0 0 4px #fde04755}.blank.wrong{background:#fee2e2;border-color:#dc2626;color:#991b1b}.blank.filled{background:#eef2ff}.division-bracket{grid-column:4 / 7;grid-row:2;width:100%;height:58px;align-self:stretch;justify-self:stretch;border-top:4px solid #374151;border-left:4px solid #374151;pointer-events:none;z-index:0}.divisor-cell,.dividend-cell{z-index:1}.calc-line{height:3px;background:#374151;align-self:center;justify-self:stretch;margin:0 4px}.caption{margin:10px 0 0;text-align:center;color:#64748b;font-size:.8rem;font-weight:750}.numpad{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}.num-btn{min-height:56px;border:2px solid #c4b5fd;border-radius:15px;background:#f5f3ff;color:#4c1d95;font-size:1.45rem;font-weight:950;cursor:pointer}.num-btn:active{transform:scale(.96);background:#ede9fe}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.hint-btn{padding:13px;background:#fff7ed;color:#c2410c;border:2px solid #fdba74}.check{padding:15px;color:#fff;background:linear-gradient(90deg,#22c55e,#16a34a);box-shadow:0 5px 0 #15803d}.check:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}.feedback{margin-top:12px;padding:11px 14px;border-radius:14px;text-align:center;font-weight:900}.feedback.ok{background:#dcfce7;color:#166534}.feedback.ng{background:#fee2e2;color:#991b1b}.feedback.hint{background:#fef3c7;color:#92400e}.result{text-align:center}.result-icon{font-size:4rem}.result h2{font-size:2rem;color:#4c1d95;margin:8px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{padding:14px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0}.stat strong{display:block;font-size:1.8rem;color:#5b21b6}.result-actions{display:grid;gap:10px}.secondary{padding:14px;background:#e2e8f0;color:#334155}footer{text-align:center;color:#64748b;font-size:.75rem;padding:16px 0 0}@media(max-width:520px){.difficulty{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.long-division{--digit:45px;--gutter:15px;grid-template-rows:48px 52px 48px 14px 48px 48px 14px 48px;font-size:1.75rem}.blank{width:38px;height:38px;font-size:1.55rem}}@media(max-width:390px){.long-division{--digit:41px;--gutter:13px;font-size:1.6rem}.blank{width:35px;height:35px;font-size:1.42rem}}
+
+/* ===== 第3試作版：正解・完走演出 ===== */
+.celebration-overlay{
+  position:fixed;inset:0;z-index:3000;display:none;
+  overflow:hidden;pointer-events:none;
+  background:rgba(255,255,255,.05)
+}
+.celebration-overlay.show{display:block}
+.stamp-wrap{
+  position:absolute;left:50%;top:46%;
+  transform:translate(-50%,-50%);
+  display:grid;place-items:center;
+  animation:stampPop .72s cubic-bezier(.18,.89,.32,1.3) both
+}
+.stamp{
+  width:min(68vw,330px);aspect-ratio:1;
+  display:grid;place-items:center;
+  padding:26px;
+  border:10px double #dc2626;
+  border-radius:50%;
+  color:#dc2626;
+  background:rgba(255,255,255,.94);
+  box-shadow:
+    0 10px 28px rgba(127,29,29,.22),
+    inset 0 0 0 7px rgba(220,38,38,.08);
+  text-align:center;
+  font-weight:1000;
+  line-height:1.22;
+  letter-spacing:.03em;
+  transform:rotate(-7deg);
+  text-shadow:0 2px 0 rgba(255,255,255,.8)
+}
+.stamp .big{
+  display:block;
+  font-size:clamp(2rem,9vw,3.9rem)
+}
+.stamp .small{
+  display:block;
+  margin-top:8px;
+  font-size:clamp(1rem,4.2vw,1.45rem)
+}
+.stamp.final-stamp{
+  width:min(76vw,370px);
+  border-color:#b91c1c;
+  color:#b91c1c;
+  background:linear-gradient(145deg,#fff,#fff7ed)
+}
+.confetti-piece{
+  position:absolute;
+  left:50%;top:48%;
+  font-size:clamp(18px,4vw,31px);
+  opacity:0;
+  animation:confettiBurst 1.15s ease-out forwards;
+  will-change:transform,opacity
+}
+.result-celebration{
+  margin:4px auto 12px;
+  width:min(100%,420px);
+  padding:14px 16px;
+  border:4px double #dc2626;
+  border-radius:20px;
+  color:#b91c1c;
+  background:#fff7ed;
+  font-size:clamp(1.25rem,5vw,1.65rem);
+  font-weight:1000;
+  transform:rotate(-1.5deg)
+}
+@keyframes stampPop{
+  0%{transform:translate(-50%,-50%) scale(.15) rotate(-18deg);opacity:0}
+  55%{transform:translate(-50%,-50%) scale(1.14) rotate(2deg);opacity:1}
+  78%{transform:translate(-50%,-50%) scale(.96) rotate(-4deg)}
+  100%{transform:translate(-50%,-50%) scale(1) rotate(0deg);opacity:1}
+}
+@keyframes confettiBurst{
+  0%{
+    transform:translate(-50%,-50%) scale(.45) rotate(0deg);
+    opacity:0
+  }
+  12%{opacity:1}
+  100%{
+    transform:
+      translate(calc(-50% + var(--x)),calc(-50% + var(--y)))
+      rotate(var(--r));
+    opacity:0
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .stamp-wrap,.confetti-piece{animation-duration:.01ms!important}
+}
+/* ===== ここまで正解・完走演出 ===== */
+
+</style>
+</head>
+<body>
+<div id="celebrationOverlay" class="celebration-overlay" aria-hidden="true"></div>
+<div class="app">
+<header class="header"><h1>🐞 虫食い算チャレンジ</h1><p>筆算のしくみを使って、□に入る数字を見つけよう。</p></header>
+<main>
+<section id="startScreen" class="panel"><div class="start-grid"><div><h2>むずかしさを えらぼう</h2><div class="difficulty"><label class="diff-card"><input type="radio" name="difficulty" value="easy" checked>やさしい<small>空欄1個</small></label><label class="diff-card"><input type="radio" name="difficulty" value="normal">ふつう<small>空欄2個</small></label><label class="diff-card"><input type="radio" name="difficulty" value="hard">むずかしい<small>空欄3〜4個</small></label></div></div><div class="rules"><strong>あそびかた</strong><ul><li>空欄をタップして、下の数字を選びます。</li><li>数字が入った空欄をもう一度タップすると消せます。</li><li>5問できたら終了です。</li></ul></div><button id="startBtn" class="primary" type="button">スタート！</button></div></section>
+<section id="gameScreen" class="panel hidden"><div class="topbar"><strong>🐞 虫食い算</strong><span id="progressText" class="progress">1 / 5</span></div><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div class="problem-card"><div id="divisionGrid" class="long-division" aria-label="虫食いの割り算筆算"></div><p class="caption">割る数と割られる数は、いつも見えています。</p></div><div id="feedback" class="feedback hidden" aria-live="polite"></div><div class="numpad" aria-label="数字入力"><button class="num-btn" data-digit="0">0</button><button class="num-btn" data-digit="1">1</button><button class="num-btn" data-digit="2">2</button><button class="num-btn" data-digit="3">3</button><button class="num-btn" data-digit="4">4</button><button class="num-btn" data-digit="5">5</button><button class="num-btn" data-digit="6">6</button><button class="num-btn" data-digit="7">7</button><button class="num-btn" data-digit="8">8</button><button class="num-btn" data-digit="9">9</button></div><div class="actions"><button id="hintBtn" class="hint-btn" type="button">ヒントを見る</button><button id="checkBtn" class="check" type="button" disabled>こたえをたしかめる</button></div></section>
+<section id="resultScreen" class="panel result hidden"><div class="result-icon">🐞🌸✨</div><h2>5問できました！</h2><div class="result-celebration">💮 たいへん よくがんばりました！</div><div class="stats"><div class="stat"><strong id="firstTryStat">0</strong>1回目で正解</div><div class="stat"><strong id="retryStat">0</strong>考え直して正解</div><div class="stat"><strong id="hintStat">0</strong>ヒント使用</div></div><div class="result-actions"><button id="retryBtn" class="primary" type="button">同じむずかしさでもう一度</button><button id="settingsBtn" class="secondary" type="button">むずかしさを変える</button><a class="secondary" href="../" style="text-decoration:none;display:grid;place-items:center">まなびステーションへ戻る</a></div></section>
+</main><footer>第3試作版｜筆算レイアウト完成＋正解・完走演出</footer></div>
+<script>
+"use strict";
+const TOTAL=5;
+const state={difficulty:"easy",problems:[],index:0,selectedBlank:0,attempts:0,usedHintThisProblem:false,firstTryCorrect:0,retryCorrect:0,hintCount:0,locked:false};
+const els={};document.addEventListener("DOMContentLoaded",init);
+function init(){["startScreen","gameScreen","resultScreen","startBtn","divisionGrid","feedback","progressText","progressFill","hintBtn","checkBtn","retryBtn","settingsBtn","firstTryStat","retryStat","hintStat","celebrationOverlay"].forEach(id=>els[id]=document.getElementById(id));els.startBtn.addEventListener("click",startGame);els.hintBtn.addEventListener("click",showHint);els.checkBtn.addEventListener("click",checkAnswer);els.retryBtn.addEventListener("click",()=>beginSet());els.settingsBtn.addEventListener("click",()=>showScreen("start"));document.querySelectorAll(".num-btn").forEach(btn=>btn.addEventListener("click",()=>enterDigit(Number(btn.dataset.digit))))}
+function showScreen(name){els.startScreen.classList.toggle("hidden",name!=="start");els.gameScreen.classList.toggle("hidden",name!=="game");els.resultScreen.classList.toggle("hidden",name!=="result")}
+function startGame(){state.difficulty=document.querySelector('input[name="difficulty"]:checked').value;beginSet()}
+function beginSet(){state.problems=[];for(let i=0;i<TOTAL;i++)state.problems.push(generateUniqueProblem(state.difficulty));state.index=0;state.firstTryCorrect=0;state.retryCorrect=0;state.hintCount=0;showScreen("game");renderProblem()}
+function renderProblem(){state.selectedBlank=0;state.attempts=0;state.usedHintThisProblem=false;state.locked=false;const p=state.problems[state.index];p.userValues=Array(p.blanks.length).fill(null);els.feedback.className="feedback hidden";els.feedback.textContent="";els.progressText.textContent=`${state.index+1} / ${TOTAL}`;els.progressFill.style.width=`${state.index/TOTAL*100}%`;buildGrid(p);updateCheckButton()}
+function buildGrid(p){const g=els.divisionGrid;g.innerHTML="";const bracket=document.createElement("div");bracket.className="division-bracket";g.appendChild(bracket);renderNumber(p,"quotient",1,6);renderFixedNumber(String(p.divisor),2,2,"divisor-cell");renderFixedNumber(String(p.dividend).padStart(3,"0"),2,6,"dividend-cell");renderNumber(p,"product1",3,5);addLine(4,6,4);renderNumber(p,"brought",5,6);renderNumber(p,"product2",6,6);const secondStart=Math.min(startColumnForValue(p.brought,6),startColumnForValue(p.product2,6));addLine(secondStart,7,7);renderNumber(p,"remainder",8,6)}
+function renderFixedNumber(text,row,endCol,extraClass=""){const chars=String(text).split("");const start=endCol-chars.length+1;chars.forEach((ch,i)=>{const el=document.createElement("div");el.className=`cell ${extraClass}`.trim();el.style.gridColumn=start+i;el.style.gridRow=row;el.textContent=ch;els.divisionGrid.appendChild(el)})}
+function renderNumber(p,kind,row,endCol){const cells=p.candidateCells.filter(c=>c.kind===kind).sort((a,b)=>a.order-b.order);const start=endCol-cells.length+1;cells.forEach((cell,i)=>{const item=document.createElement("div");item.className="cell";item.style.gridColumn=start+i;item.style.gridRow=row;const blankIndex=p.blanks.findIndex(b=>b.cellId===cell.id);if(blankIndex>=0){item.classList.add("blank");item.dataset.blankIndex=blankIndex;const value=p.userValues[blankIndex];if(value!==null){item.textContent=value;item.classList.add("filled")}else item.textContent="□";if(blankIndex===state.selectedBlank)item.classList.add("selected");item.addEventListener("click",()=>handleBlankTap(blankIndex))}else item.textContent=cell.value;els.divisionGrid.appendChild(item)})}
+function addLine(startCol,endCol,row){const line=document.createElement("div");line.className="calc-line";line.style.gridColumn=`${startCol} / ${endCol}`;line.style.gridRow=row;els.divisionGrid.appendChild(line)}
+function startColumnForValue(value,endCol){return endCol-String(value).length+1}
+function handleBlankTap(index){if(state.locked)return;const p=state.problems[state.index];if(p.userValues[index]!==null)p.userValues[index]=null;state.selectedBlank=index;clearWrongMarks();buildGrid(p);updateCheckButton()}
+function enterDigit(digit){if(state.locked)return;const p=state.problems[state.index];if(p.blanks.length===0)return;p.userValues[state.selectedBlank]=digit;clearWrongMarks();const next=p.userValues.findIndex((v,i)=>v===null&&i>state.selectedBlank);if(next>=0)state.selectedBlank=next;else{const first=p.userValues.findIndex(v=>v===null);if(first>=0)state.selectedBlank=first}buildGrid(p);updateCheckButton()}
+function updateCheckButton(){const p=state.problems[state.index];els.checkBtn.disabled=p.userValues.some(v=>v===null)}
+function checkAnswer(){if(state.locked)return;const p=state.problems[state.index];state.attempts++;const wrong=[];p.blanks.forEach((blank,i)=>{if(p.userValues[i]!==blank.answer)wrong.push(i)});if(wrong.length===0){if(state.attempts===1)state.firstTryCorrect++;else state.retryCorrect++;if(state.usedHintThisProblem)state.hintCount++;state.locked=true;els.feedback.className="feedback ok";els.feedback.textContent="💮 せいかい！";els.progressFill.style.width=`${(state.index+1)/TOTAL*100}%`;const isFinal=state.index===TOTAL-1;showCelebration(isFinal);setTimeout(()=>{state.index++;if(state.index>=TOTAL)showResult();else renderProblem()},isFinal?1800:1350)}else{els.feedback.className="feedback ng";els.feedback.textContent="もういちど考えてみよう。赤い箱を見直してね。";markWrong(wrong)}}
+function markWrong(indices){document.querySelectorAll(".blank").forEach(el=>{const idx=Number(el.dataset.blankIndex);el.classList.toggle("wrong",indices.includes(idx))})}
+function clearWrongMarks(){document.querySelectorAll(".blank.wrong").forEach(el=>el.classList.remove("wrong"))}
+function showHint(){const p=state.problems[state.index];state.usedHintThisProblem=true;els.feedback.className="feedback hint";els.feedback.textContent=p.hint}
+function showResult(){els.firstTryStat.textContent=state.firstTryCorrect;els.retryStat.textContent=state.retryCorrect;els.hintStat.textContent=state.hintCount;showScreen("result");setTimeout(()=>burstResultPetals(),120)}
+
+function showCelebration(isFinal){
+  const overlay=els.celebrationOverlay;
+  overlay.innerHTML="";
+  overlay.classList.add("show");
+
+  const wrap=document.createElement("div");
+  wrap.className="stamp-wrap";
+
+  const stamp=document.createElement("div");
+  stamp.className="stamp"+(isFinal?" final-stamp":"");
+
+  const messages=[
+    ["よくできました！","💮 ばっちり！"],
+    ["すごい！","🌸 そのちょうし！"],
+    ["やったね！","✨ よく考えました！"],
+    ["せいかい！","🐞 がんばったね！"]
+  ];
+
+  const picked=isFinal
+    ? ["たいへん","よくがんばりました！"]
+    : messages[randomInt(0,messages.length-1)];
+
+  stamp.innerHTML=`<span class="big">${picked[0]}</span><span class="small">${picked[1]}</span>`;
+  wrap.appendChild(stamp);
+  overlay.appendChild(wrap);
+
+  createConfetti(overlay,isFinal?58:34);
+
+  setTimeout(()=>{
+    overlay.classList.remove("show");
+    overlay.innerHTML="";
+  },isFinal?1650:1200);
+}
+
+function createConfetti(container,count){
+  const marks=["🌸","✨","⭐","🎉","🌼"];
+  for(let i=0;i<count;i++){
+    const piece=document.createElement("span");
+    piece.className="confetti-piece";
+    piece.textContent=marks[randomInt(0,marks.length-1)];
+
+    const angle=(Math.PI*2*i/count)+(Math.random()-.5)*.22;
+    const distance=randomInt(130,Math.min(430,Math.round(window.innerWidth*.46)));
+    const x=Math.cos(angle)*distance;
+    const y=Math.sin(angle)*distance+randomInt(-45,70);
+
+    piece.style.setProperty("--x",`${x}px`);
+    piece.style.setProperty("--y",`${y}px`);
+    piece.style.setProperty("--r",`${randomInt(-540,540)}deg`);
+    piece.style.animationDelay=`${Math.random()*.12}s`;
+    container.appendChild(piece);
+  }
+}
+
+function burstResultPetals(){
+  const overlay=els.celebrationOverlay;
+  overlay.innerHTML="";
+  overlay.classList.add("show");
+  createConfetti(overlay,42);
+  setTimeout(()=>{
+    overlay.classList.remove("show");
+    overlay.innerHTML="";
+  },1250);
+}
+function generateUniqueProblem(difficulty){const blankCount=difficulty==="easy"?1:(difficulty==="normal"?2:randomInt(3,4));for(let attempt=0;attempt<600;attempt++){const full=generateFullDivision();const candidates=full.candidateCells.slice();shuffle(candidates);for(let patternAttempt=0;patternAttempt<80;patternAttempt++){const chosen=chooseBlankPattern(candidates,blankCount,difficulty);if(!chosen)continue;const problem=createMaskedProblem(full,chosen);if(countSolutions(problem)===1)return problem;shuffle(candidates)}}const full=generateFullDivision();const qCell=full.candidateCells.find(c=>c.kind==="quotient");return createMaskedProblem(full,[qCell])}
+function generateFullDivision(){for(let attempt=0;attempt<1000;attempt++){const divisor=randomInt(12,49);const q1=randomInt(1,9);const q2=randomInt(1,9);const quotient=q1*10+q2;const remainder=randomInt(0,divisor-1);const dividend=divisor*quotient+remainder;if(dividend<100||dividend>999)continue;const digits=String(dividend).padStart(3,"0").split("").map(Number);const firstPartial=digits[0]*10+digits[1];if(Math.floor(firstPartial/divisor)!==q1)continue;const product1=divisor*q1;const rem1=firstPartial-product1;const brought=rem1*10+digits[2];if(Math.floor(brought/divisor)!==q2)continue;const product2=divisor*q2;const finalRem=brought-product2;if(finalRem!==remainder)continue;return buildFullProblem({divisor,dividend,quotient,q1,q2,digits,firstPartial,product1,rem1,brought,product2,finalRem})}throw new Error("問題生成に失敗しました")}
+function buildFullProblem(v){const candidateCells=[];let id=0;function registerNumber(number,kind){String(number).split("").forEach((ch,i)=>candidateCells.push({id:id++,kind,value:Number(ch),order:i}))}registerNumber(v.quotient,"quotient");registerNumber(v.product1,"product1");registerNumber(v.brought,"brought");registerNumber(v.product2,"product2");registerNumber(v.finalRem,"remainder");const hintMap={quotient:"割る数を何倍すると、その段の数をこえないか考えよう。",product1:"割る数と、商の十の位をかけよう。",brought:"ひき算の答えに、次の数字をおろそう。",product2:"割る数と、商の一の位をかけよう。",remainder:"上の数から下の数をひこう。余りは割る数より小さくなるよ。"};return {...v,candidateCells,hintMap}}
+function chooseBlankPattern(candidates,count,difficulty){if(candidates.length<count)return null;const chosen=[],kinds=new Set();for(const c of candidates){if(chosen.length>=count)break;if(difficulty!=="hard"&&kinds.has(c.kind))continue;chosen.push(c);kinds.add(c.kind)}if(chosen.length<count){for(const c of candidates){if(chosen.length>=count)break;if(!chosen.includes(c))chosen.push(c)}}return chosen.length===count?chosen:null}
+function createMaskedProblem(full,chosen){const blanks=chosen.map((c,i)=>({index:i,cellId:c.id,kind:c.kind,answer:c.value}));const kinds=[...new Set(blanks.map(b=>b.kind))];const hint=kinds.map(k=>full.hintMap[k]).filter(Boolean)[0]||"見えている数字から、かけ算とひき算の関係を考えよう。";return {...full,blanks,hint,userValues:[]}}
+function countSolutions(problem){const n=problem.blanks.length;let count=0;const values=Array(n).fill(0);function dfs(pos){if(count>=2)return;if(pos===n){if(isValidAssignment(problem,values))count++;return}for(let d=0;d<=9;d++){values[pos]=d;dfs(pos+1);if(count>=2)return}}dfs(0);return count}
+function isValidAssignment(problem,values){const reconstructed={};problem.candidateCells.forEach(c=>reconstructed[c.id]=c.value);problem.blanks.forEach((b,i)=>reconstructed[b.cellId]=values[i]);function valueOf(kind){return problem.candidateCells.filter(c=>c.kind===kind).sort((a,b)=>a.order-b.order).reduce((acc,c)=>acc*10+reconstructed[c.id],0)}const quotient=valueOf("quotient"),product1=valueOf("product1"),brought=valueOf("brought"),product2=valueOf("product2"),remainder=valueOf("remainder");const q1=Math.floor(quotient/10),q2=quotient%10,firstPartial=problem.firstPartial;if(q1<1)return false;if(Math.floor(firstPartial/problem.divisor)!==q1)return false;if(product1!==problem.divisor*q1)return false;const rem1=firstPartial-product1;const expectedBrought=rem1*10+problem.digits[2];if(brought!==expectedBrought)return false;if(Math.floor(brought/problem.divisor)!==q2)return false;if(product2!==problem.divisor*q2)return false;if(remainder!==brought-product2)return false;if(remainder<0||remainder>=problem.divisor)return false;if(problem.dividend!==problem.divisor*quotient+remainder)return false;return true}
+function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function shuffle(array){for(let i=array.length-1;i>0;i--){const j=randomInt(0,i);[array[i],array[j]]=[array[j],array[i]]}return array}
+</script>
+</body>
+</html>
